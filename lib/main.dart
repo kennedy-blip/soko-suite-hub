@@ -43,7 +43,7 @@ class _SokoSuiteAppState extends State<SokoSuiteApp> {
  void _setRole(bool v){setState(()=>admin=v);store?.saveAdmin(v);}
  @override Widget build(BuildContext context){return MaterialApp(debugShowCheckedModeBanner:false,title:'SokoSuite Hub',theme:HubTheme.build(theme),home:loading?const Scaffold(body:Center(child:CircularProgressIndicator())):_shell());}
  Widget _shell(){final pages=<Widget>[
- CatalogScreen(apps:apps,admin:admin,onPin:_pin,onLaunch:(a)=>_launch(a.webUrl),onEdit:_editApp,onDelete:_deleteApp,onAdd:()=>_editApp()),
+ CatalogScreen(apps:apps,admin:admin,onPin:_pin,onLaunch:(a)=>_launch(a.webUrl),onDownload:(a)=>_launch(a.apkUrl),onEdit:_editApp,onDelete:_deleteApp,onAdd:()=>_editApp()),
  ReleasesScreen(apps:apps,admin:admin,onEdit:_editApp),
  FieldNotesScreen(notes:notes,apps:apps,admin:admin,onAdd:_addNote,onStatus:_status),
  SettingsScreen(theme:theme,onTheme:_setTheme,admin:admin,onRole:_setRole,storageBytes:store?.usedBytes??0,onExport:_export,onDownload:()=>_launch('https://github.com/kennedy-blip/soko-suite-hub/releases/latest/download/soko-suite-hub.apk'))
