@@ -43,14 +43,127 @@ class _SokoSuiteAppState extends State<SokoSuiteApp> {
  void _setTheme(String v){setState(()=>theme=v);store?.saveTheme(v);}
  void _setRole(bool v){setState(()=>admin=v);store?.saveAdmin(v);}
  @override Widget build(BuildContext context){return MaterialApp(debugShowCheckedModeBanner:false,title:'SokoSuite Hub',theme:HubTheme.build(theme),home:loading?const Scaffold(body:Center(child:CircularProgressIndicator())):_shell());}
- Widget _shell(){final pages=<Widget>[
- CatalogScreen(apps:apps,admin:admin,onPin:_pin,onLaunch:(a)=>_launch(a.webUrl),onDownload:(a)=>_launch(a.apkUrl),onEdit:_editApp,onDelete:_deleteApp,onAdd:()=>_editApp()),
- ReleasesScreen(apps:apps,admin:admin,onEdit:_editApp),
- FieldNotesScreen(notes:notes,apps:apps,admin:admin,onAdd:_addNote,onStatus:_status),
- SettingsScreen(theme:theme,onTheme:_setTheme,admin:admin,onRole:_setRole,storageBytes:store?.usedBytes??0,onExport:_export,onDownload:()=>_launch('https://github.com/kennedy-blip/soko-suite-hub/releases/latest/download/soko-suite-hub.apk'))
- ];
- final labels=['Catalog','Releases','Field Notes','Settings'];final icons=[Icons.grid_view_rounded,Icons.rocket_launch_outlined,Icons.fact_check_outlined,Icons.tune_rounded];
- return Scaffold(body:Stack(children:[const _GlowBackdrop(),SafeArea(child:LayoutBuilder(builder:(context,c){final wide=c.maxWidth>=900;return Column(children:[Padding(padding:const EdgeInsets.fromLTRB(20,12,20,12),child:Row(children:[Container(width:42,height:42,decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xff1fd6c0),Color(0xff4d8cff)]),borderRadius:BorderRadius.circular(14)),child:const Icon(Icons.hub_rounded,color:Colors.white)),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('SokoSuite Hub',style:Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight:FontWeight.w900)),Text('FIELD OPERATIONS · PORTFOLIO CONTROL',style:Theme.of(context).textTheme.labelSmall?.copyWith(letterSpacing:1.2))])),if(wide)Text(admin?'LEAD ARCHITECT':'FIELD REVIEWER',style:Theme.of(context).textTheme.labelSmall),IconButton(onPressed:()=>setState(()=>tab=3),icon:const Icon(Icons.account_circle_outlined))])),Expanded(child:Row(children:[if(wide)NavigationRail(selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),labelType:NavigationRailLabelType.all,destinations:List.generate(4,(i)=>NavigationRailDestination(icon:Icon(icons[i]),label:Text(labels[i])))),Expanded(child:Padding(padding:EdgeInsets.fromLTRB(wide?16:16,4,16,wide?16:8),child:Column(children:[if(tab==0)_overview(context),Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(22),child:BackdropFilter(filter:ImageFilter.blur(sigmaX:16,sigmaY:16),child:Container(color:Theme.of(context).colorScheme.surface.withValues(alpha:.28),child:AnimatedSwitcher(duration:const Duration(milliseconds:260),child:Padding(key:ValueKey(tab),padding:const EdgeInsets.all(12),child:pages[tab]))))))])))])),if(!wide)NavigationBar(selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),destinations:List.generate(4,(i)=>NavigationDestination(icon:Icon(icons[i]),label:labels[i])))]);} )))]));}
+ Widget _shell() {
+  final pages = <Widget>[
+    CatalogScreen(
+      apps: apps,
+      admin: admin,
+      onPin: _pin,
+      onLaunch: (app) => _launch(app.webUrl),
+      onDownload: (app) => _launch(app.apkUrl),
+      onEdit: _editApp,
+      onDelete: _deleteApp,
+      onAdd: () => _editApp(),
+    ),
+    ReleasesScreen(apps: apps, admin: admin, onEdit: _editApp),
+    FieldNotesScreen(notes: notes, apps: apps, admin: admin, onAdd: _addNote, onStatus: _status),
+    SettingsScreen(
+      theme: theme,
+      onTheme: _setTheme,
+      admin: admin,
+      onRole: _setRole,
+      storageBytes: store?.usedBytes ?? 0,
+      onExport: _export,
+      onDownload: () => _launch('https://github.com/kennedy-blip/soko-suite-hub/releases/latest/download/soko-suite-hub.apk'),
+    ),
+  ];
+  final labels = ['Catalog', 'Releases', 'Field Notes', 'Settings'];
+  final icons = [Icons.grid_view_rounded, Icons.rocket_launch_outlined, Icons.fact_check_outlined, Icons.tune_rounded];
+  return Scaffold(
+    body: Stack(
+      children: [
+        const _GlowBackdrop(),
+        SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final wide = constraints.maxWidth >= 900;
+              return Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(colors: [Color(0xff1fd6c0), Color(0xff4d8cff)]),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Icon(Icons.hub_rounded, color: Colors.white),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('SokoSuite Hub', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
+                              Text('FIELD OPERATIONS · PORTFOLIO CONTROL', style: Theme.of(context).textTheme.labelSmall?.copyWith(letterSpacing: 1.2)),
+                            ],
+                          ),
+                        ),
+                        if (wide) Text(admin ? 'LEAD ARCHITECT' : 'FIELD REVIEWER', style: Theme.of(context).textTheme.labelSmall),
+                        IconButton(onPressed: () => setState(() => tab = 3), icon: const Icon(Icons.account_circle_outlined)),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        if (wide)
+                          NavigationRail(
+                            selectedIndex: tab,
+                            onDestinationSelected: (value) => setState(() => tab = value),
+                            labelType: NavigationRailLabelType.all,
+                            destinations: List.generate(4, (i) => NavigationRailDestination(icon: Icon(icons[i]), label: Text(labels[i]))),
+                          ),
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(16, 4, 16, wide ? 16 : 8),
+                            child: Column(
+                              children: [
+                                if (tab == 0) _overview(context),
+                                Expanded(
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(22),
+                                    child: BackdropFilter(
+                                      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                                      child: Container(
+                                        color: Theme.of(context).colorScheme.surface.withValues(alpha: .28),
+                                        child: AnimatedSwitcher(
+                                          duration: const Duration(milliseconds: 260),
+                                          child: Padding(
+                                            key: ValueKey(tab),
+                                            padding: const EdgeInsets.all(12),
+                                            child: pages[tab],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (!wide)
+                    NavigationBar(
+                      selectedIndex: tab,
+                      onDestinationSelected: (value) => setState(() => tab = value),
+                      destinations: List.generate(4, (i) => NavigationDestination(icon: Icon(icons[i]), label: labels[i])),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
+    ),
+  );
+ }
  Widget _overview(BuildContext context){final ready=apps.where((a)=>a.readiness==Readiness.ready).length;return Padding(padding:const EdgeInsets.only(bottom:8),child:Row(children:[Expanded(child:_Metric(label:'APPLICATIONS',value:apps.length.toString(),icon:Icons.apps)),const SizedBox(width:8),Expanded(child:_Metric(label:'RELEASE READY',value:ready.toString(),icon:Icons.verified_outlined)),const SizedBox(width:8),Expanded(child:_Metric(label:'OPEN NOTES',value:notes.where((n)=>n.status!=NoteStatus.resolved).length.toString(),icon:Icons.assignment_late_outlined))]));}
 }
 class _Metric extends StatelessWidget{const _Metric({required this.label,required this.value,required this.icon});final String label,value;final IconData icon;@override Widget build(BuildContext context)=>Card(child:Padding(padding:const EdgeInsets.all(11),child:Row(children:[Icon(icon,size:18,color:Theme.of(context).colorScheme.primary),const SizedBox(width:8),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(value,style:Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight:FontWeight.w900)),Text(label,style:Theme.of(context).textTheme.labelSmall,maxLines:1,overflow:TextOverflow.ellipsis)]))])));}
