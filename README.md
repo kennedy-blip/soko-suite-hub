@@ -17,7 +17,7 @@ Generate the native platform folders once (the CI workflow does this automatical
 Web output: build/web. Android APK: build/app/outputs/flutter-apk/app-release.apk.
 
 ## Vercel
-Use repository root, build command `flutter build web --wasm --release`, output directory `build/web`. Flutter must be installed in the build environment. Use a build image that installs Flutter stable or deploy the web artifact produced by CI.
+Use repository root, build command `flutter build web --wasm --release`, output directory `build/web`. The included scripts/vercel-build.sh installs the Flutter stable SDK when it is not already available, then compiles the Wasm web build. This first SDK download increases build time; for repeatable faster deployments, use a Vercel build image with Flutter preinstalled.
 
 ## APK download
 Publish the signed binary at `public/downloads/soko-suite-hub.apk`. Settings opens this asset. Never commit signing keys.
