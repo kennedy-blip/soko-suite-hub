@@ -3,6 +3,8 @@
 Offline-first Flutter portfolio, release index and field deployment notebook for the SokoSuite field-operations ecosystem.
 
 ## Run and verify
+Generate the native platform folders once (the CI workflow does this automatically):
+    flutter create --platforms=android,web --project-name soko_suite_hub .
     flutter pub get
     flutter run
     flutter analyze
