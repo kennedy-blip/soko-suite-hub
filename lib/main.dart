@@ -20,6 +20,7 @@ class _SokoSuiteAppState extends State<SokoSuiteApp> {
  Future<void> _load() async {final s=await LocalStore.open();if(!mounted)return;setState((){store=s;apps=s.loadApps();notes=s.loadNotes();theme=s.theme;admin=s.isAdmin;loading=false;});}
  Future<void> _saveApps() async {await store?.saveApps(apps);if(mounted)setState((){});}
  Future<void> _saveNotes() async {await store?.saveNotes(notes);if(mounted)setState((){});}
+ Future<void> _deleteApp(AppEntry app) async {if(!admin)return;final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Delete application?'),content:Text('Remove '+app.name+' from this local portfolio? Existing field notes are retained.'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Delete'))]));if(ok==true){apps=apps.where((a)=>a.id!=app.id).toList();await _saveApps();}}
  void _pin(AppEntry a){apps=apps.map((x)=>x.id==a.id?x.copyWith(pinned:!x.pinned):x).toList();_saveApps();}
  Future<void> _launch(String value) async {if(value.trim().isEmpty){_toast('No release URL has been configured yet.');return;}final parsed=Uri.tryParse(value);final uri=parsed!=null&&parsed.hasScheme?parsed:Uri.base.resolve(value);if(uri==null||!uri.hasScheme){_toast('This URL is not valid.');return;}if(!await launchUrl(uri,mode:LaunchMode.externalApplication)){_toast('Could not open this link. Check connectivity and the URL.');}}
  void _toast(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
@@ -42,7 +43,7 @@ class _SokoSuiteAppState extends State<SokoSuiteApp> {
  void _setRole(bool v){setState(()=>admin=v);store?.saveAdmin(v);}
  @override Widget build(BuildContext context){return MaterialApp(debugShowCheckedModeBanner:false,title:'SokoSuite Hub',theme:HubTheme.build(theme),home:loading?const Scaffold(body:Center(child:CircularProgressIndicator())):_shell());}
  Widget _shell(){final pages=<Widget>[
- CatalogScreen(apps:apps,admin:admin,onPin:_pin,onLaunch:(a)=>_launch(a.webUrl),onEdit:_editApp,onAdd:()=>_editApp()),
+ CatalogScreen(apps:apps,admin:admin,onPin:_pin,onLaunch:(a)=>_launch(a.webUrl),onEdit:_editApp,onDelete:_deleteApp,onAdd:()=>_editApp()),
  ReleasesScreen(apps:apps,admin:admin,onEdit:_editApp),
  FieldNotesScreen(notes:notes,apps:apps,admin:admin,onAdd:_addNote,onStatus:_status),
  SettingsScreen(theme:theme,onTheme:_setTheme,admin:admin,onRole:_setRole,storageBytes:store?.usedBytes??0,onExport:_export,onDownload:()=>_launch('https://github.com/kennedy-blip/soko-suite-hub/releases/latest/download/soko-suite-hub.apk'))
