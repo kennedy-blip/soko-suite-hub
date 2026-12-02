@@ -1,0 +1,49 @@
+name: SokoSuite Hub Flutter CI
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate missing Flutter platform scaffolding
+        run: flutter create --platforms=android,web --project-name soko_suite_hub .
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Analyze Dart
+        run: flutter analyze
+      - name: Run tests
+        run: flutter test
+      - name: Build WebAssembly web release
+        run: flutter build web --wasm --release
+      - name: Build Android release APK
+        run: flutter build apk --release
+      - name: Upload web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: soko-suite-hub-web
+          path: build/web/
+          retention-days: 14
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: soko-suite-hub-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
+      - name: Publish tagged release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: build/app/outputs/flutter-apk/app-release.apk
