@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -22,7 +21,7 @@ class _SokoSuiteAppState extends State<SokoSuiteApp> {
  Future<void> _saveApps() async {await store?.saveApps(apps);if(mounted)setState((){});}
  Future<void> _saveNotes() async {await store?.saveNotes(notes);if(mounted)setState((){});}
  void _pin(AppEntry a){apps=apps.map((x)=>x.id==a.id?x.copyWith(pinned:!x.pinned):x).toList();_saveApps();}
- Future<void> _launch(String value) async {if(value.trim().isEmpty){_toast('No release URL has been configured yet.');return;}final uri=Uri.tryParse(value);if(uri==null||!uri.hasScheme){_toast('This URL is not valid.');return;}if(!await launchUrl(uri,mode:LaunchMode.externalApplication)){_toast('Could not open this link. Check connectivity and the URL.');}}
+ Future<void> _launch(String value) async {if(value.trim().isEmpty){_toast('No release URL has been configured yet.');return;}final parsed=Uri.tryParse(value);final uri=parsed!=null&&parsed.hasScheme?parsed:Uri.base.resolve(value);if(uri==null||!uri.hasScheme){_toast('This URL is not valid.');return;}if(!await launchUrl(uri,mode:LaunchMode.externalApplication)){_toast('Could not open this link. Check connectivity and the URL.');}}
  void _toast(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
  Future<void> _editApp([AppEntry? existing]) async {
   if(!admin)return;
@@ -46,7 +45,7 @@ class _SokoSuiteAppState extends State<SokoSuiteApp> {
  CatalogScreen(apps:apps,admin:admin,onPin:_pin,onLaunch:(a)=>_launch(a.webUrl),onEdit:_editApp,onAdd:()=>_editApp()),
  ReleasesScreen(apps:apps,admin:admin,onEdit:_editApp),
  FieldNotesScreen(notes:notes,apps:apps,admin:admin,onAdd:_addNote,onStatus:_status),
- SettingsScreen(theme:theme,onTheme:_setTheme,admin:admin,onRole:_setRole,storageBytes:store?.usedBytes??0,onExport:_export,onDownload:()=>_launch('/downloads/soko-suite-hub.apk'))
+ SettingsScreen(theme:theme,onTheme:_setTheme,admin:admin,onRole:_setRole,storageBytes:store?.usedBytes??0,onExport:_export,onDownload:()=>_launch('https://github.com/kennedy-blip/soko-suite-hub/releases/latest/download/soko-suite-hub.apk'))
  ];
  final labels=['Catalog','Releases','Field Notes','Settings'];final icons=[Icons.grid_view_rounded,Icons.rocket_launch_outlined,Icons.fact_check_outlined,Icons.tune_rounded];
  return Scaffold(body:Stack(children:[const _GlowBackdrop(),SafeArea(child:LayoutBuilder(builder:(context,c){final wide=c.maxWidth>=900;return Column(children:[Padding(padding:const EdgeInsets.fromLTRB(20,12,20,12),child:Row(children:[Container(width:42,height:42,decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xff1fd6c0),Color(0xff4d8cff)]),borderRadius:BorderRadius.circular(14)),child:const Icon(Icons.hub_rounded,color:Colors.white)),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('SokoSuite Hub',style:Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight:FontWeight.w900)),Text('FIELD OPERATIONS · PORTFOLIO CONTROL',style:Theme.of(context).textTheme.labelSmall?.copyWith(letterSpacing:1.2))])),if(wide)Text(admin?'LEAD ARCHITECT':'FIELD REVIEWER',style:Theme.of(context).textTheme.labelSmall),IconButton(onPressed:()=>setState(()=>tab=3),icon:const Icon(Icons.account_circle_outlined))])),Expanded(child:Row(children:[if(wide)NavigationRail(selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),labelType:NavigationRailLabelType.all,destinations:List.generate(4,(i)=>NavigationRailDestination(icon:Icon(icons[i]),label:Text(labels[i])))),Expanded(child:Padding(padding:EdgeInsets.fromLTRB(wide?16:16,4,16,wide?16:8),child:Column(children:[if(tab==0)_overview(context),Expanded(child:AnimatedSwitcher(duration:const Duration(milliseconds:260),child:Padding(key:ValueKey(tab),padding:const EdgeInsets.only(top:8),child:pages[tab])))])))])),if(!wide)NavigationBar(selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),destinations:List.generate(4,(i)=>NavigationDestination(icon:Icon(icons[i]),label:labels[i])))]);} )))]));}
