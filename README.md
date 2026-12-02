@@ -1,0 +1,27 @@
+# SokoSuite Hub
+
+Offline-first Flutter portfolio, release index and field deployment notebook for the SokoSuite field-operations ecosystem.
+
+## Run and verify
+    flutter pub get
+    flutter run
+    flutter analyze
+    flutter test
+
+## Build
+    flutter build web --wasm --release
+    flutter build apk --release
+
+Web output: build/web. Android APK: build/app/outputs/flutter-apk/app-release.apk.
+
+## Vercel
+Use repository root, build command `flutter build web --wasm --release`, output directory `build/web`. Flutter must be installed in the build environment. Use a build image that installs Flutter stable or deploy the web artifact produced by CI.
+
+## APK download
+Publish the signed binary at `public/downloads/soko-suite-hub.apk`. Settings opens this asset. Never commit signing keys.
+
+## Data and roles
+Catalog edits, favorites, settings and notes persist locally. Standard users browse, pin, launch links and submit notes. Admin mode unlocks catalog/release editing and note resolution. Role switching is a local demonstration control, not an authentication boundary; use server-side identity before exposing privileged operations to multiple users.
+
+## Offline behavior
+Previously loaded catalog, favorites, settings and notes remain available offline. Remote websites and APK downloads require connectivity. Browser storage may be cleared by the browser or operating system.
