@@ -105,7 +105,7 @@ class _SokoSuiteAppState extends State<SokoSuiteApp> {
                           ),
                         ),
                         if (wide) Text(admin ? 'LEAD ARCHITECT' : 'FIELD REVIEWER', style: Theme.of(context).textTheme.labelSmall),
-                        IconButton(onPressed: () => setState(() => tab = 3), icon: const Icon(Icons.account_circle_outlined)),
+                        IconButton(onPressed: () => setState(() => tab = 4), icon: const Icon(Icons.account_circle_outlined)),
                       ],
                     ),
                   ),
