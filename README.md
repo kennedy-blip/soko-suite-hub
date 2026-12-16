@@ -27,3 +27,14 @@ Catalog edits, favorites, settings and notes persist locally. Standard users bro
 
 ## Offline behavior
 Previously loaded catalog, favorites, settings and notes remain available offline. Remote websites and APK downloads require connectivity. Browser storage may be cleared by the browser or operating system.
+
+## Home Beacon integration
+
+The Home Beacon tab is connected to this house's public HTTPS RPC contract. It fetches active announcements and house configuration, displays maintenance notices, and shows a feedback form only when the house has enabled feedback. Use Refresh to fetch the latest state.
+
+The client configuration is in `lib/services/home_beacon_service.dart`. It contains only the house project ID, Supabase URL and publishable key. Never place a Supabase service-role key in a client app. Feedback submissions include the sender name and follow the server's public rate limit.
+
+After changing the integration or house credentials, rebuild the web app and Android APK:
+    flutter pub get
+    flutter build web --wasm --release
+    flutter build apk --release
