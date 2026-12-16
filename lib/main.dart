@@ -11,6 +11,7 @@ import 'screens/catalog_screen.dart';
 import 'screens/releases_screen.dart';
 import 'screens/field_notes_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/home_beacon_screen.dart';
 
 Future<void> main() async { WidgetsFlutterBinding.ensureInitialized(); runApp(const SokoSuiteApp()); }
 
@@ -57,6 +58,7 @@ class _SokoSuiteAppState extends State<SokoSuiteApp> {
     ),
     ReleasesScreen(apps: apps, admin: admin, onEdit: _editApp),
     FieldNotesScreen(notes: notes, apps: apps, admin: admin, onAdd: _addNote, onStatus: _status),
+    const HomeBeaconScreen(),
     SettingsScreen(
       theme: theme,
       onTheme: _setTheme,
@@ -67,8 +69,8 @@ class _SokoSuiteAppState extends State<SokoSuiteApp> {
       onDownload: () => _launch('https://github.com/kennedy-blip/soko-suite-hub/releases/latest/download/soko-suite-hub.apk'),
     ),
   ];
-  final labels = ['Catalog', 'Releases', 'Field Notes', 'Settings'];
-  final icons = [Icons.grid_view_rounded, Icons.rocket_launch_outlined, Icons.fact_check_outlined, Icons.tune_rounded];
+  final labels = ['Catalog', 'Releases', 'Field Notes', 'Home Beacon', 'Settings'];
+  final icons = [Icons.grid_view_rounded, Icons.rocket_launch_outlined, Icons.fact_check_outlined, Icons.campaign_outlined, Icons.tune_rounded];
   return Scaffold(
     body: Stack(
       children: [
@@ -115,7 +117,7 @@ class _SokoSuiteAppState extends State<SokoSuiteApp> {
                             selectedIndex: tab,
                             onDestinationSelected: (value) => setState(() => tab = value),
                             labelType: NavigationRailLabelType.all,
-                            destinations: List.generate(4, (i) => NavigationRailDestination(icon: Icon(icons[i]), label: Text(labels[i]))),
+                            destinations: List.generate(labels.length, (i) => NavigationRailDestination(icon: Icon(icons[i]), label: Text(labels[i]))),
                           ),
                         Expanded(
                           child: Padding(
@@ -153,7 +155,7 @@ class _SokoSuiteAppState extends State<SokoSuiteApp> {
                     NavigationBar(
                       selectedIndex: tab,
                       onDestinationSelected: (value) => setState(() => tab = value),
-                      destinations: List.generate(4, (i) => NavigationDestination(icon: Icon(icons[i]), label: labels[i])),
+                      destinations: List.generate(labels.length, (i) => NavigationDestination(icon: Icon(icons[i]), label: labels[i])),
                     ),
                 ],
               );
